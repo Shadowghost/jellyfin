@@ -76,7 +76,7 @@ public class CleanDatabaseScheduledTask : ILibraryPostScanTask
                         continue;
                     }
 
-                    var extractedDataFolders = _pathManager.GetExtractedDataPaths(mediaSourceItem);
+                    var extractedDataFolders = _pathManager.GetExtractedDataPaths(mediaSourceItem, false);
                     foreach (var folder in extractedDataFolders)
                     {
                         if (Directory.Exists(folder))

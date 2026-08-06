@@ -49,9 +49,13 @@ public class ExternalDataManager : IExternalDataManager
     }
 
     /// <inheritdoc/>
-    public async Task DeleteExternalItemDataAsync(BaseItem item, CancellationToken cancellationToken)
+    public Task DeleteExternalItemDataAsync(BaseItem item, CancellationToken cancellationToken)
+        => DeleteExternalItemDataAsync(item, true, cancellationToken);
+
+    /// <inheritdoc/>
+    public async Task DeleteExternalItemDataAsync(BaseItem item, bool deleteSavedWithMedia, CancellationToken cancellationToken)
     {
-        DeleteExternalItemFiles(item);
+        DeleteExternalItemFiles(item, deleteSavedWithMedia);
 
         var itemId = item.Id;
         await _keyframeManager.DeleteKeyframeDataAsync(itemId, cancellationToken).ConfigureAwait(false);
@@ -62,8 +66,12 @@ public class ExternalDataManager : IExternalDataManager
 
     /// <inheritdoc/>
     public void DeleteExternalItemFiles(BaseItem item)
+        => DeleteExternalItemFiles(item, true);
+
+    /// <inheritdoc/>
+    public void DeleteExternalItemFiles(BaseItem item, bool deleteSavedWithMedia)
     {
-        foreach (var path in _pathManager.GetExtractedDataPaths(item))
+        foreach (var path in _pathManager.GetExtractedDataPaths(item, deleteSavedWithMedia))
         {
             if (!Directory.Exists(path))
             {

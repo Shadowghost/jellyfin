@@ -118,6 +118,10 @@ public class PathManager : IPathManager
 
     /// <inheritdoc/>
     public IReadOnlyList<string> GetExtractedDataPaths(BaseItem item)
+        => GetExtractedDataPaths(item, true);
+
+    /// <inheritdoc/>
+    public IReadOnlyList<string> GetExtractedDataPaths(BaseItem item, bool includeSavedWithMedia)
     {
         var mediaSourceId = item.Id.ToString("N", CultureInfo.InvariantCulture);
         List<string> paths = [];
@@ -134,7 +138,11 @@ public class PathManager : IPathManager
         }
 
         paths.Add(GetTrickplayDirectory(item, false));
-        if (!string.IsNullOrEmpty(item.Path))
+
+        // The saved-with-media directory sits next to the user's own files, so it must only be
+        // returned when the caller is removing the media itself. Anything else (removing a library,
+        // pruning items a scan no longer sees) would destroy data the server does not own.
+        if (includeSavedWithMedia && !string.IsNullOrEmpty(item.Path))
         {
             paths.Add(GetTrickplayDirectory(item, true));
         }

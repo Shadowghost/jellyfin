@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using MediaBrowser.Controller.Entities;
 
 namespace MediaBrowser.Controller.IO;
@@ -63,9 +65,27 @@ public interface IPathManager
     public string GetChapterImagePath(BaseItem item, long chapterPositionTicks);
 
     /// <summary>
-    /// Gets the paths of extracted data folders.
+    /// Gets the paths of extracted data folders, including data stored next to the media file itself.
     /// </summary>
     /// <param name="item">The base item.</param>
     /// <returns>The absolute paths.</returns>
     public IReadOnlyList<string> GetExtractedDataPaths(BaseItem item);
+
+    /// <summary>
+    /// Gets the paths of extracted data folders.
+    /// </summary>
+    /// <param name="item">The base item.</param>
+    /// <param name="includeSavedWithMedia">Whether to include data stored next to the media file itself.</param>
+    /// <returns>The absolute paths.</returns>
+    public IReadOnlyList<string> GetExtractedDataPaths(BaseItem item, bool includeSavedWithMedia)
+    {
+        var paths = GetExtractedDataPaths(item);
+        if (includeSavedWithMedia || string.IsNullOrEmpty(item.Path))
+        {
+            return paths;
+        }
+
+        var savedWithMedia = GetTrickplayDirectory(item, true);
+        return paths.Where(p => !string.Equals(p, savedWithMedia, StringComparison.Ordinal)).ToList();
+    }
 }

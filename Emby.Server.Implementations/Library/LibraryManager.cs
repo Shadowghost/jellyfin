@@ -406,7 +406,7 @@ namespace Emby.Server.Implementations.Library
             var externalDataManager = _externalDataManagerFactory.Value;
             foreach (var (item, _, _) in pathMaps)
             {
-                externalDataManager.DeleteExternalItemFiles(item);
+                externalDataManager.DeleteExternalItemFiles(item, deleteSourceFiles);
             }
 
             _persistenceService.DeleteItem([.. pathMaps.Select(f => f.Item.Id)]);
@@ -579,7 +579,8 @@ namespace Emby.Server.Implementations.Library
                 }
             }
 
-            if ((options.DeleteFileLocation && item.IsFileProtocol) || IsInternalItem(item))
+            var deletingSourceFiles = (options.DeleteFileLocation && item.IsFileProtocol) || IsInternalItem(item);
+            if (deletingSourceFiles)
             {
                 // Assume only the first is required
                 // Add this flag to GetDeletePaths if required in the future
@@ -595,11 +596,14 @@ namespace Emby.Server.Implementations.Library
 
             item.SetParent(null);
 
+            // Data saved next to the media is only pruned when the media itself was deleted. Items are
+            // also removed here when they merely vanish from a scan (library removed, path unmounted),
+            // and those files belong to the user, not to us.
             var externalDataManager = _externalDataManagerFactory.Value;
-            externalDataManager.DeleteExternalItemFiles(item);
+            externalDataManager.DeleteExternalItemFiles(item, deletingSourceFiles);
             foreach (var child in children)
             {
-                externalDataManager.DeleteExternalItemFiles(child);
+                externalDataManager.DeleteExternalItemFiles(child, deletingSourceFiles);
             }
 
             _persistenceService.DeleteItem([item.Id, .. children.Select(f => f.Id)]);

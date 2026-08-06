@@ -391,7 +391,9 @@ namespace MediaBrowser.Providers.Manager
                     if (item is Video video)
                     {
                         Logger.LogInformation("File changed, pruning extracted data: {Path}", item.Path);
-                        ExternalDataManager.DeleteExternalItemDataAsync(video, CancellationToken.None).GetAwaiter().GetResult();
+
+                        // The media file itself changed, so tiles saved next to it are stale too.
+                        ExternalDataManager.DeleteExternalItemDataAsync(video, true, CancellationToken.None).GetAwaiter().GetResult();
                     }
 
                     updateType |= ItemUpdateType.MetadataImport;
